@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hoang's Game Collection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Poppins", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #2b2c4f, #050510);
+      color: #f9f9f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== HEADER / HERO ===== */
+    header {
+      padding: 24px 20px 10px;
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: conic-gradient(from 180deg, #00e676, #29b6f6, #7c4dff, #00e676);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.7);
+      font-size: 18px;
+      font-weight: 700;
+      color: #050510;
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-tag {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    /* Language switch */
+    .lang-switch {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+      font-size: 11px;
+      background: rgba(5, 5, 16, 0.8);
+    }
+    .lang-btn {
+      padding: 5px 10px;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #00e676, #29b6f6);
+      color: #050510;
+    }
+
+    .hero {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .hero-text h1 {
+      font-size: 26px;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .hero-text p {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 10, 24, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ===== GAME GRID ===== */
+    .container {
+      flex: 1;
+      padding: 10px 20px 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #111325;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease,
+        border-color 0.18s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: #00e676;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .thumb {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: brightness(0.9);
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+    .game-card:hover .thumb {
+      filter: brightness(1.05);
+      transform: scale(1.02);
+    }
+
+    .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.75),
+        rgba(0, 0, 0, 0.25),
+        transparent
+      );
+    }
+
+    .game-info {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .game-title {
+      font-weight: 600;
+      font-size: 16px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+    .game-meta {
+      font-size: 11px;
+      opacity: 0.85;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meta-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .game-content {
+      padding: 10px 14px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .game-desc {
+      font-size: 12px;
+      opacity: 0.78;
+      line-height: 1.4;
+    }
+
+    .play-btn {
+      white-space: nowrap;
+      background: linear-gradient(135deg, #00e676, #29b6f6);
+      color: #050510;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      box-shadow: 0 6px 14px rgba(0, 230, 118, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        filter 0.12s ease;
+    }
+    .game-card:hover .play-btn {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 9px 20px rgba(0, 230, 118, 0.9);
+    }
+
+    footer {
+      text-align: center;
+      padding: 8px 0 16px;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    @media (max-width: 600px) {
+      .hero-text h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="logo-circle">H</div>
+        <div>
+          <div class="brand-name">리슝호앙 Arcade</div>
+          <div class="brand-tag" data-i18n="brand-tag">
+            HTML · CSS · JS mini games
+          </div>
+        </div>
+      </div>
+
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="ko">🇰🇷 한국어</button>
+        <button class="lang-btn" data-lang="en">🇺🇸 English</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-text">
+        <h1 data-i18n="hero-title">Choose a game &amp; start playing 🎮</h1>
+        <p data-i18n="hero-subtitle">
+          7 mini game tự làm – luyện phản xạ, logic và giải trí nhanh.
+        </p>
+        <div class="hero-badges">
+          <span class="badge" data-i18n="badge-1">Made by hoangga321</span>
+          <span class="badge" data-i18n="badge-2">Deployed on GitHub Pages</span>
+          <span class="badge" data-i18n="badge-3">Playable on browser</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- === Game 1: Avoid Boxes === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/avoid-boxes/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-avoid-boxes.png');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">Avoid Boxes</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-avoid-1">
+                Arcade · Reflex
+              </span>
+              <span class="meta-pill" data-i18n="meta-avoid-2">
+                Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-avoid">
+            Né các ô vuông rơi xuống, di chuyển thật khéo để sống sót lâu nhất.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+
+      <!-- === Game 2: SpaceX === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/spaceX/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-spaceX.jpg');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">SpaceX Shooter</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-space-1">
+                Space · Shooter
+              </span>
+              <span class="meta-pill" data-i18n="meta-space-2">
+                Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-space">
+            Điều khiển phi thuyền, né thiên thạch và bắn hạ mục tiêu trong không
+            gian.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+
+      <!-- === Game 3: Falling Dot Hunter === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/Falling-dot-HunterGame/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-Falling-dot-HunterGame.png');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">Falling Dot Hunter</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-falling-1">
+                Timing · Reflex
+              </span>
+              <span class="meta-pill" data-i18n="meta-falling-2">
+                Mouse / Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-falling">
+            Săn các chấm rơi xuống, căn thời gian chính xác để ghi càng nhiều
+            điểm càng tốt.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+
+      <!-- === Game 4: Guard Escape === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/Guard-Escape/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-Guard-Escape.png');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">Guard Escape</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-guard-1">
+                Stealth · Puzzle
+              </span>
+              <span class="meta-pill" data-i18n="meta-guard-2">
+                Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-guard">
+            Lén lút vượt qua tầm nhìn lính gác, né bẫy và tìm đường trốn thoát
+            khỏi căn cứ.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+
+      <!-- === Game 5: Word Relay Game === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/word-relay-game/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-word-relay-game.png');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">Word Relay</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-word-1">
+                Word · Brain
+              </span>
+              <span class="meta-pill" data-i18n="meta-word-2">
+                Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-word">
+            Trò chơi nối từ, kiểm tra vốn từ vựng và khả năng phản xạ với thời
+            gian giới hạn.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+
+      <!-- === Game 6: Baseball Number Game === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/baseball-game/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-baseball-game.png');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">Baseball Number Game</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-baseball-1">
+                Logic · Guess
+              </span>
+              <span class="meta-pill" data-i18n="meta-baseball-2">
+                Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-baseball">
+            Đoán số bí mật theo luật strike &amp; ball, vừa đoán vừa phân tích
+            suy luận.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+
+      <!-- === Game 7: Skyline Jumper === -->
+      <a
+        class="game-card"
+        href="https://hoangga321.github.io/Skyline_Jumpper/"
+        target="_blank"
+      >
+        <div
+          class="thumb"
+          style="background-image: url('img/thumb-Skyline_Jumpper.png');"
+        >
+          <div class="thumb-overlay"></div>
+          <div class="game-info">
+            <div class="game-title">Skyline Jumper</div>
+            <div class="game-meta">
+              <span class="meta-pill" data-i18n="meta-skyline-1">
+                Runner · Jump
+              </span>
+              <span class="meta-pill" data-i18n="meta-skyline-2">
+                Keyboard
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="game-content">
+          <p class="game-desc" data-i18n="desc-skyline">
+            Nhảy qua các toà nhà trên đường chân trời, canh lực nhảy chuẩn để
+            không rơi xuống.
+          </p>
+          <span class="play-btn" data-i18n="play-label">Play</span>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer data-i18n="footer">
+    &copy; 2025 Hoang Arcade · All games made with HTML, CSS, JS.
+  </footer>
+
+  <script>
+    const i18n = {
+      ko: {
+        "brand-tag": "HTML · CSS · JS 미니 게임 모음",
+        "hero-title": "게임을 선택하고 바로 플레이하세요 🎮",
+        "hero-subtitle":
+          "직접 만든 7개의 미니 게임 – 반응 속도, 논리력, 집중력을 한 번에!",
+        "badge-1": "제작자: hoangga321",
+        "badge-2": "GitHub Pages에서 배포",
+        "badge-3": "브라우저에서 바로 플레이",
+
+        "meta-avoid-1": "아케이드 · 반응 게임",
+        "meta-avoid-2": "키보드 조작",
+        "meta-space-1": "우주 · 슈팅",
+        "meta-space-2": "키보드 조작",
+        "meta-falling-1": "타이밍 · 반응",
+        "meta-falling-2": "마우스 / 키보드",
+        "meta-guard-1": "잠입 · 퍼즐",
+        "meta-guard-2": "키보드 조작",
+        "meta-word-1": "단어 · 두뇌 게임",
+        "meta-word-2": "키보드 입력",
+        "meta-baseball-1": "논리 · 숫자 추리",
+        "meta-baseball-2": "키보드 입력",
+        "meta-skyline-1": "러너 · 점프",
+        "meta-skyline-2": "키보드 조작",
+
+        "desc-avoid":
+          "떨어지는 박스를 피하면서 최대한 오래 버티는 반응 속도 게임입니다.",
+        "desc-space":
+          "우주선을 조종해 운석을 피하고 적을 격추하는 슈팅 게임입니다.",
+        "desc-falling":
+          "위에서 떨어지는 점들을 노려 타이밍에 맞춰 클릭해 높은 점수를 노려 보세요.",
+        "desc-guard":
+          "경비병의 시야와 함정을 피해 기지를 탈출해야 하는 잠입 액션 퍼즐 게임입니다.",
+        "desc-word":
+          "앞 글자를 이어 단어를 만드는 끝말잇기 스타일의 단어 게임입니다.",
+        "desc-baseball":
+          "strike / ball 규칙을 이용해 숨겨진 숫자를 추리하는 숫자 야구 게임입니다.",
+        "desc-skyline":
+          "도시 스카이라인을 뛰어넘으며 건물 사이를 정확히 점프해야 하는 러너 게임입니다.",
+
+        "play-label": "PLAY",
+        "footer": "© 2025 Hoang Arcade · HTML, CSS, JS로 만든 미니 게임 모음."
+      },
+      en: {
+        "brand-tag": "Collection of HTML · CSS · JS mini games",
+        "hero-title": "Choose a game & start playing 🎮",
+        "hero-subtitle":
+          "7 mini games made from scratch – train your reflex, logic and focus.",
+        "badge-1": "Made by hoangga321",
+        "badge-2": "Deployed on GitHub Pages",
+        "badge-3": "Playable in the browser",
+
+        "meta-avoid-1": "Arcade · Reflex",
+        "meta-avoid-2": "Keyboard",
+        "meta-space-1": "Space · Shooter",
+        "meta-space-2": "Keyboard",
+        "meta-falling-1": "Timing · Reflex",
+        "meta-falling-2": "Mouse / Keyboard",
+        "meta-guard-1": "Stealth · Puzzle",
+        "meta-guard-2": "Keyboard",
+        "meta-word-1": "Word · Brain",
+        "meta-word-2": "Keyboard",
+        "meta-baseball-1": "Logic · Guess",
+        "meta-baseball-2": "Keyboard",
+        "meta-skyline-1": "Runner · Jump",
+        "meta-skyline-2": "Keyboard",
+
+        "desc-avoid":
+          "Dodge falling boxes and move carefully to survive as long as possible.",
+        "desc-space":
+          "Control your spaceship, avoid asteroids and shoot down targets in space.",
+        "desc-falling":
+          "Hunt the falling dots and click with perfect timing to score high.",
+        "desc-guard":
+          "Sneak past guards and traps to find a way out of the secret base.",
+        "desc-word":
+          "Word relay game that tests your vocabulary and reaction under time pressure.",
+        "desc-baseball":
+          "Guess the hidden number using strike & ball rules like number baseball.",
+        "desc-skyline":
+          "Jump across buildings on the skyline and time your jumps to avoid falling.",
+
+        "play-label": "Play",
+        "footer": "© 2025 Hoang Arcade · All games made with HTML, CSS, JS."
+      }
+    };
+
+    function applyLanguage(lang) {
+      const dict = i18n[lang];
+      if (!dict) return;
+
+      document.documentElement.lang = lang;
+
+      const nodes = document.querySelectorAll("[data-i18n]");
+      nodes.forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      document
+        .querySelectorAll(".lang-btn")
+        .forEach((btn) =>
+          btn.classList.toggle("active", btn.dataset.lang === lang)
+        );
+
+      try {
+        localStorage.setItem("hoang-arcade-lang", lang);
+      } catch (e) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      let saved =
+        (typeof localStorage !== "undefined" &&
+          localStorage.getItem("hoang-arcade-lang")) ||
+        "ko"; // 기본 한국어
+      if (!["ko", "en"].includes(saved)) saved = "ko";
+      applyLanguage(saved);
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lang = btn.dataset.lang;
+          applyLanguage(lang);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
